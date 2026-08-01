@@ -1,26 +1,57 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 
 function Auth() {
-  const [mode, setMode] = useState("signup");
+  const location = useLocation();
+  const [mode, setMode] = useState<"login" | "signup">(() => {
+    const searchParams = new URLSearchParams(location.search);
+    return searchParams.get("mode") === "login" ? "login" : "signup";
+  });
   const [error, setError] = useState<string | undefined>(undefined);
   const { signUp, login } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const nextMode = searchParams.get("mode") === "login" ? "login" : "signup";
+    setMode((currentMode) =>
+      currentMode === nextMode ? currentMode : nextMode,
+    );
+  }, [location.search]);
+
+  function switchMode(nextMode: "login" | "signup") {
+    setMode(nextMode);
+    const nextSearch = nextMode === "login" ? "?mode=login" : "?mode=signup";
+
+    if (location.search !== nextSearch) {
+      navigate(`/auth${nextSearch}`);
+    }
+  }
+
+  function isValidEmail(email: string) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const email = (form.elements.namedItem("email") as HTMLInputElement).value;
-    const password = (form.elements.namedItem("password") as HTMLInputElement).value;
+    const password = (form.elements.namedItem("password") as HTMLInputElement)
+      .value;
 
     setError(undefined);
 
+    if (!isValidEmail(email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
     let result;
     if (mode === "signup") {
-      result = signUp(email, password);
+      result = signUp(email.trim(), password);
     } else {
-      result = login(email, password);
+      result = login(email.trim(), password);
     }
 
     if (result.success) {
@@ -43,11 +74,14 @@ function Auth() {
             </div>
           )}
           <div className="mb-6">
-            <label className="block mb-2 font-medium text-gray-800" htmlFor="email">
+            <label
+              className="block mb-2 font-medium text-gray-800"
+              htmlFor="email"
+            >
               Email
             </label>
             <input
-              type="text"
+              type="email"
               className="w-full px-3 py-3 border border-gray-300 rounded text-base focus:outline-none focus:border-blue-500 transition-colors"
               id="email"
               name="email"
@@ -55,7 +89,10 @@ function Auth() {
             />
           </div>
           <div className="mb-6">
-            <label className="block mb-2 font-medium text-gray-800" htmlFor="password">
+            <label
+              className="block mb-2 font-medium text-gray-800"
+              htmlFor="password"
+            >
               Password
             </label>
             <input
@@ -79,7 +116,7 @@ function Auth() {
               Already have an account?{" "}
               <span
                 className="text-blue-500 font-medium cursor-pointer hover:underline"
-                onClick={() => setMode("login")}
+                onClick={() => switchMode("login")}
               >
                 Login
               </span>
@@ -89,7 +126,7 @@ function Auth() {
               Don't have an account?{" "}
               <span
                 className="text-blue-500 font-medium cursor-pointer hover:underline"
-                onClick={() => setMode("signup")}
+                onClick={() => switchMode("signup")}
               >
                 Signup
               </span>
