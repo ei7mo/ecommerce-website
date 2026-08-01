@@ -11,20 +11,32 @@ function Navbar() {
           ShopHub
         </Link>
         <div className="flex gap-6 items-center">
-          <Link to="/" className="text-gray-800 font-medium hover:text-blue-500 transition-colors no-underline">
+          <Link
+            to="/"
+            className="text-gray-800 font-medium hover:text-blue-500 transition-colors no-underline"
+          >
             Home
           </Link>
-          <Link to="/checkout" className="text-gray-800 font-medium hover:text-blue-500 transition-colors no-underline">
+          <Link
+            to="/checkout"
+            className="text-gray-800 font-medium hover:text-blue-500 transition-colors no-underline"
+          >
             Cart
           </Link>
         </div>
         <div className="flex items-center gap-4">
           {!user ? (
             <div className="flex gap-2">
-              <Link to="/auth" className="px-4 py-2 rounded bg-gray-500 text-white font-medium hover:bg-gray-600 transition-colors no-underline">
+              <Link
+                to="/auth?mode=login"
+                className="px-4 py-2 rounded bg-gray-500 text-white font-medium hover:bg-gray-600 transition-colors no-underline"
+              >
                 Login
               </Link>
-              <Link to="/auth" className="px-4 py-2 rounded bg-blue-500 text-white font-medium hover:bg-blue-700 transition-colors no-underline">
+              <Link
+                to="/auth?mode=signup"
+                className="px-4 py-2 rounded bg-blue-500 text-white font-medium hover:bg-blue-700 transition-colors no-underline"
+              >
                 Signup
               </Link>
             </div>
